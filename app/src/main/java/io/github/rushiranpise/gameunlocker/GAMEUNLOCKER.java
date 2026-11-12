@@ -7,6 +7,9 @@ import android.util.Log;
 import java.lang.reflect.Field;
 import java.security.KeyStore;
 import java.util.Arrays;
+import java.util.Collections;
+import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
 
 import de.robv.android.xposed.IXposedHookLoadPackage;
 import de.robv.android.xposed.XC_MethodHook;
@@ -115,6 +118,23 @@ public class GAMEUNLOCKER implements IXposedHookLoadPackage {
         "com.HoYoverse.hkrpgoversea"
     };
 
+    // EXPERIMENT (Monster Hunter Outlanders only): also spoof the model through
+    // android.os.SystemProperties, because the game reads the real model that way
+    // instead of Build.MODEL. Remove a package from this list to turn it off.
+    private static final String[] packagesWithPropHook = {
+        "com.garena.game.mho",
+        "com.tencent.mhadv"
+    };
+
+    // Log each distinct ro.* key the game reads (once) so we can see what it asks for.
+    // Set to false once the experiment is done.
+    private static final boolean LOG_PROP_READS = true;
+
+    private static final String SPOOF_MODEL = "SM-S948B";
+    private static final String SPOOF_MANUFACTURER = "samsung";
+    private static final Set<String> loggedPropKeys =
+        Collections.newSetFromMap(new ConcurrentHashMap<String, Boolean>());
+
     @Override
     public void handleLoadPackage(XC_LoadPackage.LoadPackageParam loadPackageParam) {
 
@@ -159,6 +179,12 @@ public class GAMEUNLOCKER implements IXposedHookLoadPackage {
         if (Arrays.asList(packagesToChangeS26U).contains(packageName)) {
             propsToChangeS26U();
             XposedBridge.log("Spoofed " + packageName + " as Samsung Galaxy S26 Ultra");
+        }
+
+        // Experiment: SystemProperties hook for Monster Hunter Outlanders only
+        if (Arrays.asList(packagesWithPropHook).contains(packageName)) {
+            hookSystemProperties(loadPackageParam.classLoader);
+            XposedBridge.log("Hooked SystemProperties for " + packageName);
         }
 
         // Sony
@@ -247,6 +273,59 @@ public class GAMEUNLOCKER implements IXposedHookLoadPackage {
     private static void propsToChangeMI13P() {
         setPropValue("MANUFACTURER", "Xiaomi");
         setPropValue("MODEL", "2210132C");
+    }
+
+    // Returns the spoofed value for a system property key, or null to leave it alone.
+    private static String spoofedProp(String key) {
+        if (key == null || !key.startsWith("ro.product.")) {
+            return null;
+        }
+        if (key.equals("ro.product.model") || key.endsWith(".model")) {
+            return SPOOF_MODEL;
+        }
+        if (key.equals("ro.product.manufacturer") || key.endsWith(".manufacturer")) {
+            return SPOOF_MANUFACTURER;
+        }
+        return null;
+    }
+
+    private static boolean isInterestingProp(String key) {
+        return key.startsWith("ro.product.")
+            || key.startsWith("ro.build.")
+            || key.startsWith("ro.soc.")
+            || key.startsWith("ro.hardware")
+            || key.startsWith("ro.board.")
+            || key.startsWith("ro.boot.hardware");
+    }
+
+    private static void hookSystemProperties(ClassLoader classLoader) {
+        try {
+            XC_MethodHook hook = new XC_MethodHook() {
+                @Override
+                protected void afterHookedMethod(MethodHookParam param) {
+                    try {
+                        String key = (String) param.args[0];
+                        String fake = spoofedProp(key);
+                        if (LOG_PROP_READS && key != null && isInterestingProp(key)
+                                && loggedPropKeys.add(key)) {
+                            Log.d(TAG, "PropRead " + key + " real=" + param.getResult()
+                                + (fake != null ? " spoofed=" + fake : ""));
+                        }
+                        if (fake != null) {
+                            param.setResult(fake);
+                        }
+                    } catch (Throwable t) {
+                        XposedBridge.log("SystemProperties hook error: " + Log.getStackTraceString(t));
+                    }
+                }
+            };
+            XposedHelpers.findAndHookMethod("android.os.SystemProperties", classLoader,
+                "get", String.class, hook);
+            XposedHelpers.findAndHookMethod("android.os.SystemProperties", classLoader,
+                "get", String.class, String.class, hook);
+        } catch (Throwable t) {
+            XposedBridge.log("Failed to hook SystemProperties\n" + Log.getStackTraceString(t));
+        }
     }
 
     private static void setPropValue(String key, Object value) {

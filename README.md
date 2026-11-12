@@ -109,6 +109,8 @@ These are spoofed as a Samsung Galaxy S26 Ultra but are **not** added to the mod
 - Wuthering Waves Global (`com.kurogame.wutheringwaves.global`)
 - Honkai: Star Rail Global (`com.HoYoverse.hkrpgoversea`)
 
+Monster Hunter Outlanders (`com.garena.game.mho`, `com.tencent.mhadv`) additionally gets a `SystemProperties` hook that spoofs `ro.product.model` / `ro.product.manufacturer` (and their per-partition variants), and logs the `ro.*` keys the game reads under the `GAMEUNLOCKER` logcat tag. This is an experiment and runs as a resident hook, so a strict anti-cheat could detect it.
+
 ## License
 
 This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
