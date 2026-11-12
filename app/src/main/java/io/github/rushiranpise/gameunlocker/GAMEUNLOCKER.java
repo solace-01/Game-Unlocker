@@ -104,6 +104,12 @@ public class GAMEUNLOCKER implements IXposedHookLoadPackage {
         "com.tencent.tmgp.gnyx"
     };
 
+    // Packages to Spoof as Samsung Galaxy S26 Ultra
+    private static final String[] packagesToChangeS26U = {
+        "com.garena.game.mho",
+        "com.tencent.mhadv"
+    };
+
     @Override
     public void handleLoadPackage(XC_LoadPackage.LoadPackageParam loadPackageParam) {
 
@@ -142,6 +148,12 @@ public class GAMEUNLOCKER implements IXposedHookLoadPackage {
         if (Arrays.asList(packagesToChangeF5).contains(packageName)) {
             propsToChangeF5();
             XposedBridge.log("Spoofed " + packageName + " as Poco F5");
+        }
+
+        // Samsung
+        if (Arrays.asList(packagesToChangeS26U).contains(packageName)) {
+            propsToChangeS26U();
+            XposedBridge.log("Spoofed " + packageName + " as Samsung Galaxy S26 Ultra");
         }
 
         // Sony
@@ -203,6 +215,13 @@ public class GAMEUNLOCKER implements IXposedHookLoadPackage {
     private static void propsToChangeF5() {
         setPropValue("MANUFACTURER", "Xiaomi");
         setPropValue("MODEL", "23049PCD8G");
+    }
+
+    // Samsung
+    // Props to Spoof as Samsung Galaxy S26 Ultra
+    private static void propsToChangeS26U() {
+        setPropValue("MANUFACTURER", "samsung");
+        setPropValue("MODEL", "SM-S948B");
     }
 
     // Sony

@@ -60,6 +60,7 @@ Report any suggestions/issues with games [here](https://github.com/rushiranpise/
 - https://play.google.com/store/apps/details?id=com.garena.game.codm&hl=en&gl=US
 - https://play.google.com/store/apps/details?id=com.garena.game.kgvn&hl=en&gl=US
 - https://play.google.com/store/apps/details?id=com.garena.game.lmjx&hl=en&gl=US
+- https://play.google.com/store/apps/details?id=com.garena.game.mho&hl=en&gl=US
 - https://play.google.com/store/apps/details?id=com.levelinfinite.hotta.gp&hl=en&gl=US
 - https://play.google.com/store/apps/details?id=com.levelinfinite.sgameGlobal&hl=en&gl=US
 - https://play.google.com/store/apps/details?id=com.madfingergames.legends&hl=en&gl=US
@@ -85,6 +86,7 @@ Report any suggestions/issues with games [here](https://github.com/rushiranpise/
 - https://play.google.com/store/apps/details?id=com.tencent.KiHan&hl=en&gl=US
 - https://play.google.com/store/apps/details?id=com.tencent.ig&hl=en&gl=US
 - https://play.google.com/store/apps/details?id=com.tencent.lolm&hl=en&gl=US
+- https://play.google.com/store/apps/details?id=com.tencent.mhadv&hl=en&gl=US
 - https://play.google.com/store/apps/details?id=com.tencent.tmgp.cf&hl=en&gl=US
 - https://play.google.com/store/apps/details?id=com.tencent.tmgp.cod&hl=en&gl=US
 - https://play.google.com/store/apps/details?id=com.tencent.tmgp.gnyx&hl=en&gl=US
