@@ -107,7 +107,12 @@ public class GAMEUNLOCKER implements IXposedHookLoadPackage {
     // Packages to Spoof as Samsung Galaxy S26 Ultra
     private static final String[] packagesToChangeS26U = {
         "com.garena.game.mho",
-        "com.tencent.mhadv"
+        "com.tencent.mhadv",
+        // Experimental, opt-in: not in the recommended scope (strings.xml).
+        // Tick these manually in Vector to test them.
+        "com.hottagames.nte",
+        "com.kurogame.wutheringwaves.global",
+        "com.HoYoverse.hkrpgoversea"
     };
 
     @Override

@@ -101,6 +101,14 @@ Report any suggestions/issues with games [here](https://github.com/rushiranpise/
 
 </details>
 
+### Experimental (opt-in)
+
+These are spoofed as a Samsung Galaxy S26 Ultra but are **not** added to the module scope automatically. Tick them manually in Vector to test. Results are unverified.
+
+- NTE: Neverness to Everness (`com.hottagames.nte`)
+- Wuthering Waves Global (`com.kurogame.wutheringwaves.global`)
+- Honkai: Star Rail Global (`com.HoYoverse.hkrpgoversea`)
+
 ## License
 
 This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
