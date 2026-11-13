@@ -111,6 +111,8 @@ These are spoofed as a Samsung Galaxy S26 Ultra but are **not** added to the mod
 
 Monster Hunter Outlanders (`com.garena.game.mho`, `com.tencent.mhadv`) additionally gets a `SystemProperties` hook that spoofs `ro.product.model` / `ro.product.manufacturer` (and their per-partition variants), and logs the `ro.*` keys the game reads under the `GAMEUNLOCKER` logcat tag. This is an experiment and runs as a resident hook, so a strict anti-cheat could detect it.
 
+Monster Hunter Outlanders **Garena build only** (`com.garena.game.mho`, version `1.0.11.0.3284123`) also gets an in-memory patch of the game's device-level functions, applied after `libUnreal.so` loads. No game file is modified, and nothing is written unless every location matches the expected original bytes. Offsets come from the MHO Patcher profile for that exact build. Look for `MemPatch` lines under the `GAMEUNLOCKER` logcat tag. Experimental: patched game code may be detected by anti-cheat.
+
 ## License
 
 This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
