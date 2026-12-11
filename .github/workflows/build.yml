@@ -1,5 +1,12 @@
-name: Build Apk
-on: [workflow_dispatch]
+name: Build Release APK
+
+on:
+  push:
+    branches: [ main ]
+    tags: [ 'v*' ]
+  pull_request:
+    branches: [ main ]
+  workflow_dispatch:
 
 permissions:
   contents: write
@@ -9,48 +16,52 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-    - name: Checkout code
-      uses: actions/checkout@v4
+      - name: Checkout code
+        uses: actions/checkout@v4
 
-    - name: Sign with debug key
-      run: |
-        sed -i "19i signingConfig signingConfigs.debug" ./app/build.gradle
-        curl -so- https://raw.githubusercontent.com/artem-zinnatullin/RxJavaProGuardRules/master/rxjava-proguard-rules/proguard-rules.txt | tee -a ./app/proguard-rules.pro
-        cat ./app/proguard-rules.pro
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          java-version: '21'
+          distribution: 'temurin'
+          cache: gradle
 
-    - name: Set up JDK 11
-      uses: actions/setup-java@v4
-      with:
-        java-version: '11'
-        distribution: 'temurin'
-        cache: gradle
+      - name: Grant execute permission for gradlew
+        run: chmod +x gradlew
 
-    - name: Grant execute permission for gradlew
-      run: chmod +x gradlew
+      - name: Run unit tests
+        run: ./gradlew testReleaseUnitTest --stacktrace
 
-    - name: Build with Gradle
-      run: ./gradlew build
+      - name: Build signed release APK
+        run: ./gradlew assembleRelease --stacktrace
 
-    - name: Build debug APK
-      run: ./gradlew assembleDebug --stacktrace
+      - name: Get App Version Name
+        id: version
+        run: |
+          APP_VER=$(grep -E 'versionName\s+"[^"]+"' app/build.gradle | head -n 1 | sed -E 's/.*"([^"]+)".*/\1/')
+          echo "app_version=${APP_VER}" >> "$GITHUB_OUTPUT"
 
-    - name: Get App Version Name
-      id: version
-      run: echo "app_version=$(grep versionName app/build.gradle | sed -n 's/.*versionName \"\([0-9.]*\)\".*/\1/p')" >> "$GITHUB_OUTPUT"
+      - name: Verify and package release APK
+        run: |
+          APK_SRC="app/build/outputs/apk/release/app-release.apk"
+          APK_OUT="game-unlocker-v${{ steps.version.outputs.app_version }}-release.apk"
+          test -f "$APK_SRC"
+          cp "$APK_SRC" "$APK_OUT"
+          ls -lh "$APK_OUT"
 
-    - name: Rename APK
-      run: mv app/build/outputs/apk/debug/app-debug.apk game-unlocker-v${{ steps.version.outputs.app_version }}.apk
+      - name: Upload Release APK Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: game-unlocker-v${{ steps.version.outputs.app_version }}-release
+          path: game-unlocker-v${{ steps.version.outputs.app_version }}-release.apk
+          if-no-files-found: error
 
-    - name: Upload APK
-      uses: actions/upload-artifact@v4
-      with:
-        name: Game Unlocker
-        path: game-unlocker-v${{ steps.version.outputs.app_version }}.apk
-
-    - name: Create Release
-      uses: softprops/action-gh-release@v2
-      with:
-        files: game-unlocker-v${{ steps.version.outputs.app_version }}.apk
-        tag_name: ${{ steps.version.outputs.app_version }}
-        name: ${{ steps.version.outputs.app_version }}
-        prerelease: false
+      - name: Publish GitHub Release
+        if: github.event_name == 'workflow_dispatch' || startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: game-unlocker-v${{ steps.version.outputs.app_version }}-release.apk
+          tag_name: v${{ steps.version.outputs.app_version }}
+          name: Game Unlocker v${{ steps.version.outputs.app_version }}
+          generate_release_notes: true
+          prerelease: false
